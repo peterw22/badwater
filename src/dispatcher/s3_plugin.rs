@@ -205,6 +205,8 @@ fn utc_now() -> (String, String) {
 }
 
 /// Howard Hinnant's algorithm: Unix seconds → (year, month, day, hour, min, sec), UTC.
+//  https://howardhinnant.github.io/date_algorithms.html
+
 fn civil_from_unix(secs: u64) -> (i64, u32, u32, u32, u32, u32) {
     let tod = (secs % 86_400) as u32;
     let days = (secs / 86_400) as i64;

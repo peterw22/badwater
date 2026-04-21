@@ -269,6 +269,18 @@ BADWATER_TEST_CWASM=/path/to/function.cwasm cargo test
 
 ---
 
+## Roadmap & Known Limitations
+
+Badwater is actively used in production for controlled workloads, but it lacks two critical features required for zero-trust, public multi-tenancy:
+
+- **Pre-warmed Runner Pool:** Currently, every invocation synchronously spawns a new OS process (fork + exec bwrap). While this overhead is low (~9ms), it prevents massive concurrent scaling. The architecture needs a background manager to maintain a pool of pre-initialized runners waiting on Unix sockets to eliminate OS spawn time from the request path.
+
+- **Network Egress Filtering / SSRF Protection:** The bwrap sandbox heavily restricts capabilities and filesystem access, but currently allows standard outbound network routing. If deployed on AWS/GCP, a malicious WASM guest could query the local metadata endpoint (169.254.169.254) to extract host IAM credentials. We need an egress filtering strategy (either via dedicated network namespaces and veth bridges, or host-level UID packet filtering) to block access to local and cloud-internal IP ranges.
+
+- **Tiered .cwasm Caching:** Currently, Badwater fetches the tenant's precompiled WASM component from remote object storage (S3/GCS) on every time it get a request, introducing ~10-20ms of network latency on the critical path. To eliminate this without exhausting the host machine's RAM, the dispatcher requires a tiered LRU caching mechanism: In-Memory (Tier 1) fallback to Local SSD (Tier 2), only relying on network fetches (Tier 3) for absolute cold starts.
+
+
+
 ## Stack
 
 | | |

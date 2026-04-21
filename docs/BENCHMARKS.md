@@ -139,17 +139,13 @@ compilation setting "has_avx512bitalg" is enabled, but not available on the host
 
 The failure was intermittent because Cloud Run has multiple CPU generations in its fleet — newer instances (Sapphire Rapids, EPYC Genoa) happened to have AVX-512 and loaded fine; older ones didn't.
 
-**Fix:** Set an explicit baseline target in `badwater-build-cwasm` to disable AVX-512:
+**Fix:** Tell Wasmtime to target a generic x86_64 baseline instead of the host CPU:
 
 ```rust
-config.cranelift_flag_set("has_avx512bitalg", "false")?;
-config.cranelift_flag_set("has_avx512dq",     "false")?;
-config.cranelift_flag_set("has_avx512vl",     "false")?;
-config.cranelift_flag_set("has_avx512f",      "false")?;
-config.cranelift_flag_set("has_avx512vbmi",   "false")?;
+config.target("x86_64-unknown-linux-musl")?;
 ```
 
-AVX2 is enabled — it's universally available on x86_64 cloud hardware from the last decade. AVX-512 is not.
+That one line makes Cranelift compile for the lowest common x86_64 denominator — no AVX-512, no host-specific extensions. AVX2 is still used; it's universally available on x86_64 cloud hardware from the last decade.
 
 **Rule:** Always compile `.cwasm` files on hardware that matches (or is older than) your deployment target, or explicitly configure a baseline CPU feature set. Never cross-compile AOT artifacts from a consumer desktop to cloud infrastructure without checking ISA compatibility.
 

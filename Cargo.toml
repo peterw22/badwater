@@ -1,0 +1,80 @@
+[package]
+name = "badwater-wasm"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+# ============================================================================
+# Binaries
+# ============================================================================
+
+[[bin]]
+name = "badwater-dispatcher"
+path = "src/dispatcher/main.rs"
+
+[[bin]]
+name = "badwater-runner"
+path = "src/runner/main.rs"
+
+[[bin]]
+name = "badwater-build-cwasm"
+path = "src/tools/build_cwasm.rs"
+
+# ============================================================================
+# Dependencies
+# ============================================================================
+
+[features]
+default = ["storage-gcs"]
+storage-gcs = []
+storage-s3 = []
+
+[dependencies]
+anyhow = "1.0.102"
+axum = "0.8.9"
+hmac = "0.12"
+sha2 = "0.10"
+bytes = "1.11.1"
+libc = "0.2.185"
+reqwest = { version = "0.13.2", default-features = false, features = ["rustls", "blocking", "json"] }
+rustls = "0.23"
+webpki-roots = "1.0.7"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+tokio = { version = "1.52.1", features = ["full"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+urlencoding = "2.1.3"
+
+# wasmtime 43 needs component-model feature explicitly for bindgen! usage.
+wasmtime = { version = "43.0.1", features = ["component-model"] }
+wasmtime-wasi = "43.0.1"
+
+# wincode for dispatcher <-> runner wire protocol.
+# The `derive` feature gates the SchemaRead/SchemaWrite derive macros.
+wincode = { version = "0.5", features = ["derive"] }
+
+# ============================================================================
+# Dev dependencies (for cargo test)
+# ============================================================================
+
+[dev-dependencies]
+tempfile = "3"
+pretty_assertions = "1"
+
+# ============================================================================
+# Build profile
+# ============================================================================
+
+[profile.release]
+opt-level     = "z"
+lto           = true
+codegen-units = 1
+panic         = "abort"
+strip         = true
+
+# Useful for debugging a release-optimized build without stripping
+[profile.release-with-debug]
+inherits = "release"
+strip    = false
+debug    = true

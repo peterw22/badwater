@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Tingou Wu
+//
+// wit/world.wit — WIT interface definition for the badwater:function world.
+// Guests export `handle` and import `host` for response writing.
+
+package badwater:function;
+
+interface host {
+  http-respond: func(body: list<u8>);
+}
+
+world function {
+  import host;
+  export handle: func();
+}

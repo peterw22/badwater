@@ -2,10 +2,17 @@
 
 Two storage backends are available, selected at compile time. Choose one based on where you're deploying:
 
-| Backend | Build flag | Best for |
-|---|---|---|
-| GCS (default) | `--features storage-gcs` | Google Cloud Run, GCE VMs — no credentials to manage |
-| S3-compatible | `--features storage-s3` | Anywhere else — any VPS, bare metal, or non-GCP cloud |
+| Backend | Build flag | Prebuilt image | Best for |
+|---|---|---|---|
+| GCS (default) | `--features storage-gcs` | `ghcr.io/peterw22/badwater:gcs-0.09` | Google Cloud Run, GCE VMs |
+| S3-compatible | `--features storage-s3` | `ghcr.io/peterw22/badwater:s3-0.09` | Any VPS, bare metal, non-GCP cloud |
+
+Prebuilt images are published to GitHub Container Registry and can be pulled directly — no local build required:
+
+```sh
+docker pull ghcr.io/peterw22/badwater:gcs-0.09
+docker pull ghcr.io/peterw22/badwater:s3-0.09
+```
 
 ---
 
@@ -120,7 +127,7 @@ sudo docker run -d \
   -e S3_REGION=auto \
   -p 127.0.0.1:8080:8080 \
   --privileged \
-  ghcr.io/YOUR_USERNAME/badwater-s3:VERSION
+  ghcr.io/peterw22/badwater:s3-0.09
 ```
 
 **AWS S3**:
@@ -136,7 +143,7 @@ sudo docker run -d \
   -e S3_REGION=us-east-1 \
   -p 127.0.0.1:8080:8080 \
   --privileged \
-  ghcr.io/YOUR_USERNAME/badwater-s3:VERSION
+  ghcr.io/peterw22/badwater:s3-0.09
 ```
 
 **MinIO** (self-hosted):
@@ -152,7 +159,7 @@ sudo docker run -d \
   -e S3_REGION=us-east-1 \
   -p 127.0.0.1:8080:8080 \
   --privileged \
-  ghcr.io/YOUR_USERNAME/badwater-s3:VERSION
+  ghcr.io/peterw22/badwater:s3-0.09
 ```
 
 Note `-p 127.0.0.1:8080:8080` — this binds the port to localhost only. The dispatcher is not directly exposed to the internet; a reverse proxy or Cloudflare Tunnel sits in front.

@@ -186,7 +186,19 @@ curl https://your-host/invoke/my_function.cwasm
 
 Full deployment guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
-### Docker (recommended)
+### Prebuilt images
+
+Images are published to GitHub Container Registry for both storage backends:
+
+```sh
+# GCS backend (Google Cloud Run / GCE VM)
+docker pull ghcr.io/peterw22/badwater:gcs-0.09
+
+# S3-compatible backend (any VPS, Cloudflare R2, AWS S3, MinIO)
+docker pull ghcr.io/peterw22/badwater:s3-0.09
+```
+
+### Docker (build from source)
 
 ```sh
 # GCS backend (default — for Cloud Run / GKE with Workload Identity)
